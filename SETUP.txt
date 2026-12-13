@@ -1,26 +1,28 @@
-PENSAWATICO WEBSITE — SUPABASE SYNC SETUP
+PENSAWATICO WEBSITE — SETUP AND MEMBER REGISTRATION
 
-WHAT THIS DOES
-The website signs in to Supabase, stores the church directory and attendance in a shared cloud database, and listens for live database changes. When an authorized user saves a change, signed-in devices receive it automatically.
+WHAT MEMBERS CAN DO
+Visitors can create their own email/password account and submit their name, phone, ministry, and optional notes. Their application is visible only to them and authorized church admins. An admin reviews it; approval adds the person to the church member directory. Members do not get access to attendance, reports, settings, or other members’ information.
 
 FILES
-index.html         Website page
-styles.css         Website design
-script.js          Login, records, and live sync
-supabase-config.js Your project URL and public key
-supabase-setup.sql Database table and access rules
+index.html                         Website page
+styles.css                         Website design
+script.js                          Login, registration, and sync behavior
+supabase-config.js                 Supabase Project URL and publishable key
+supabase-setup.sql                 Shared church data table/admin access rules
+supabase-member-registration.sql    Self-registration table and RLS rules
 
-SETUP (ONE-TIME)
-1. Create a Supabase project at https://supabase.com and wait until it is ready.
-2. In Project Settings → API, copy the Project URL and publishable key (sometimes labelled anon/public key). Put these in supabase-config.js. Do not use a service_role or secret key in this website.
-3. In Supabase → SQL Editor, open supabase-setup.sql, paste its contents, and run it.
-4. In Supabase → Authentication → Users, create an email/password user for the church administrator.
-5. In SQL Editor, run the final authorization query from the bottom of supabase-setup.sql after replacing YOUR-ADMIN-EMAIL with the account email. The user must be authorized to see church data.
-6. Keep all website files together. Put them on a static web host (for example, Netlify or GitHub Pages) so the same HTTPS website can be opened on every device. Opening index.html as a local file is not a shared website.
-7. Open the hosted site, sign in with the administrator account, then use that same account on each device. For another staff login, create a Supabase user and add its email with the same authorization query.
+ONE-TIME SUPABASE SETUP
+1. Keep your existing project URL, key, main setup SQL, and authorized admin as they are.
+2. Open Supabase → SQL Editor. Run the entire supabase-member-registration.sql file once.
+3. In Supabase → Authentication → Sign In / Providers, make sure email/password signups are enabled.
+4. If email confirmation is enabled, set the Supabase Site URL to your hosted website address and add that same address under allowed Redirect URLs. New people must confirm their email before returning to submit the form.
+5. Upload/redeploy all website files together to your Vercel website. Keep supabase-config.js with the correct URL and publishable key.
+
+HOW IT WORKS
+1. Visitors choose “Create member account”, enter an email and password, and confirm their email if asked.
+2. They submit the member registration form.
+3. Authorized admins see pending requests in the church dashboard. Approve adds the applicant to the shared church directory; Decline marks the request as not approved.
+4. The member can sign in later to view their request status. Each account can submit one registration.
 
 SECURITY
-The SQL enables row-level security and only grants access to user IDs listed in pensawatico_admins. Only the publishable/anon key belongs in supabase-config.js; never put a service_role/secret key there. Keep the project account password private.
-
-NOTE
-Live updates require internet access and the hosted website. The current shared record stores the church data together; avoid editing the same record on two devices at the exact same time. Download a backup periodically from Settings.
+The cloud directory remains admin-only. RLS policies limit applicants to creating and viewing their own registration; only authorized admins can view everyone’s applications or review them. Only the Supabase publishable key belongs in supabase-config.js. Never place a secret/service_role key in browser files.
